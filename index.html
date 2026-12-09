@@ -12,14 +12,11 @@
   <script>
     const API = "https://supabase.co";
     const KEY = "sb_publishable_X8HED-XgOIzT45VtSsd1mg_QacKixC9";
-    const HEADERS = {
-      apikey: KEY,
-      Authorization: "Bearer " + KEY,
-      "Content-Type": "application/json"
-    };
 
     async function loadData() {
-      const res = await fetch(API + "?select=value&id=eq.1", { headers: HEADERS });
+      const res = await fetch(API + "?select=value&id=eq.1", {
+        headers: { apikey: KEY }
+      });
       if (!res.ok) throw new Error(res.status + " " + await res.text());
       const rows = await res.json();
       return rows[0]?.value ?? {};
@@ -29,7 +26,8 @@
       const res = await fetch(API, {
         method: "POST",
         headers: {
-          ...HEADERS,
+          apikey: KEY,
+          "Content-Type": "application/json",
           Prefer: "resolution=merge-duplicates,return=representation"
         },
         body: JSON.stringify({ id: 1, value })
