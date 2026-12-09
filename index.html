@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>通信テスト</title>
+</head>
+<body>
+  <button id="send">score を +10 して送信</button>
+  <button id="reload">再読み込み</button>
+  <pre id="out">起動中...</pre>
+
+  <script>
+    const API = "https://supabase.co";
+    const KEY = "sb_publishable_X8HED-XgOIzT45VtSsd1mg_QacKixC9";
+    const HEADERS = {
+      apikey: KEY,
+      Authorization: "Bearer " + KEY,
+      "Content-Type": "application/json"
+    };
+
+    async function loadData() {
+      const res = await fetch(API + "?select=value&id=eq.1", { headers: HEADERS });
+      if (!res.ok) throw new Error(res.status + " " + await res.text());
+      const rows = await res.json();
+      return rows[0]?.value ?? {};
+    }
+
+    async function saveData(value) {
+      const res = await fetch(API, {
+        method: "POST",
+        headers: {
+          ...HEADERS,
+          Prefer: "resolution=merge-duplicates,return=representation"
+        },
+        body: JSON.stringify({ id: 1, value })
+      });
+      if (!res.ok) throw new Error(res.status + " " + await res.text());
+      return res.json();
+    }
+
+    const out = document.getElementById("out");
+    let state = { score: 0 };
+
+    async function refresh() {
+      try {
+        state = { score: 0, ...(await loadData()) };
+        out.textContent = "受信OK: " + JSON.stringify(state);
+      } catch (e) {
+        out.textContent = "受信エラー: " + e.message;
+      }
+    }
+
+    document.getElementById("reload").onclick = refresh;
+    document.getElementById("send").onclick = async () => {
+      try {
+        state.score += 10;
+        await saveData(state);
+        out.textContent = "送信OK: " + JSON.stringify(state);
+      } catch (e) {
+        out.textContent = "送信エラー: " + e.message;
+      }
+    };
+
+    refresh();
+  </script>
+</body>
+</html>
